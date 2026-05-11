@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+/* ===== Custom Theme Tokens ===== */
+@theme {
+  --color-space-900: #030712;
+  --color-space-800: #0a0f1e;
+  --color-space-700: #111827;
+  --color-space-600: #1e293b;
+  --color-space-500: #334155;
+  --color-space-400: #475569;
+
+  --color-neon-cyan: #06b6d4;
+  --color-neon-cyan-light: #22d3ee;
+  --color-neon-emerald: #10b981;
+  --color-neon-violet: #8b5cf6;
+  --color-neon-amber: #f59e0b;
+  --color-neon-rose: #f43f5e;
+
+  --color-glass-white: rgba(255, 255, 255, 0.05);
+  --color-glass-border: rgba(255, 255, 255, 0.08);
+  --color-glass-highlight: rgba(255, 255, 255, 0.12);
+}
+
+/* ===== Base Styles ===== */
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  background-color: var(--color-space-900);
+  color: #e2e8f0;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== Skeleton Loader Glow ===== */
+@keyframes skeleton-glow {
+  0%, 100% {
+    opacity: 0.4;
+    background-position: -200% center;
+  }
+  50% {
+    opacity: 1;
+    background-position: 200% center;
+  }
+}
+
+.skeleton-line {
+  background: linear-gradient(
+    90deg,
+    var(--color-space-600) 25%,
+    var(--color-neon-cyan) 37%,
+    var(--color-space-600) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton-glow 2.5s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+/* ===== Globe Canvas Overrides ===== */
+.globe-container canvas {
+  outline: none;
+  cursor: grab;
+}
+.globe-container canvas:active {
+  cursor: grabbing;
+}
+
+/* ===== Scrollbar Styling ===== */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-space-500);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-space-400);
+}
+
+/* ===== Pulse Ring for Globe Loading ===== */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+}
+
+.loading-pulse {
+  animation: pulse-ring 2s ease-in-out infinite;
+}
+
+/* ===== Floating Particles ===== */
+@keyframes float-particle {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-40px) translateX(20px);
+  }
+}
