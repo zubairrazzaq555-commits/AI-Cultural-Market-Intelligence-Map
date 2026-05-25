@@ -100,9 +100,14 @@ export default function IntelligencePanel({ isOpen, country, onClose }) {
           transition={{ duration: 0.25 }}
           id="intelligence-overlay"
         >
-          {/* Backdrop */}
+          {/* Backdrop — blur ramp animation */}
           <motion.div
-            className="absolute inset-0 bg-black/40 backdrop-blur-md"
+            className="absolute inset-0 bg-black/40"
+            initial={{ backdropFilter: "blur(0px)" }}
+            animate={{ backdropFilter: "blur(12px)" }}
+            exit={{ backdropFilter: "blur(0px)" }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            style={{ WebkitBackdropFilter: "blur(12px)" }}
             onClick={onClose}
             id="overlay-backdrop"
           />
@@ -157,7 +162,7 @@ export default function IntelligencePanel({ isOpen, country, onClose }) {
               {/* Meta */}
               <p className="text-sm text-slate-400 mt-2">
                 {aiData?.capital && aiData.capital !== "N/A" ? `Capital: ${aiData.capital} • ` : ""}
-                ISO: {country.iso || country.id} • Cultural &amp; Market Intelligence Report
+                ISO: {country.iso || country.id} • Cultural & Market Intelligence Report
               </p>
             </div>
 

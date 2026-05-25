@@ -24,6 +24,7 @@ const FALLBACK_AI = {
   historyTimeline: [
     { year: "—", event: "Timeline could not be generated. Please try again." },
   ],
+  deepHistoryAvailable: false,
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -46,7 +47,7 @@ function sanitizeJSON(raw) {
 }
 
 // ─────────────────────────────────────────────────────────────
-//  Groq Deep Analysis
+//  Groq Deep Analysis — expanded timeline (10-15 events)
 // ─────────────────────────────────────────────────────────────
 async function fetchGroqAnalysis(countryName) {
   const SYSTEM_INSTRUCTION = `You are a senior Market Intelligence Analyst specializing in the Chinese "Chuhai" (出海 — Going Global) business strategy.
@@ -75,15 +76,17 @@ Return this EXACT JSON structure:
     "Red flag 3 — brief explanation"
   ],
   "historyTimeline": [
-    { "year": "YYYY", "event": "Major historical event 1" },
-    { "year": "YYYY", "event": "Major historical event 2" },
-    { "year": "YYYY", "event": "Major historical event 3" },
-    { "year": "YYYY", "event": "Major historical event 4" },
-    { "year": "YYYY", "event": "Major historical event 5" }
+    { "year": "YYYY", "event": "Major historical event — brief description" }
   ]
 }
 
-Return 5 timeline events sorted from most recent to oldest. Be specific, factual, and current.`;
+IMPORTANT: For historyTimeline, return 10-15 major events spanning from the most recent (2024-2025) all the way back to at least the 1900s or earlier founding/independence events. Sort from NEWEST to OLDEST. Include:
+- Recent economic/political milestones (2020s)
+- Major turning points (2000s-2010s)
+- Key 20th century events (wars, independence, regime changes)
+- Earlier foundational events if significant
+
+Be specific, factual, and current. Focus on data useful for a Chinese company evaluating market entry.`;
 
   const MODEL_CHAIN = ["llama-3.3-70b-versatile", "meta-llama/llama-4-scout-17b-16e-instruct"];
 
@@ -98,7 +101,7 @@ Return 5 timeline events sorted from most recent to oldest. Be specific, factual
           { role: "user", content: USER_PROMPT },
         ],
         temperature: 0.4,
-        max_tokens: 2048,
+        max_tokens: 3072,
         response_format: { type: "json_object" },
       });
 
@@ -120,7 +123,7 @@ Return 5 timeline events sorted from most recent to oldest. Be specific, factual
         continue;
       }
 
-      console.log(`[AI] ✓ Success with ${model} — capital: ${parsed.capital}`);
+      console.log(`[AI] ✓ Success with ${model} — capital: ${parsed.capital}, timeline: ${parsed.historyTimeline?.length ?? 0} events`);
       return parsed;
     } catch (err) {
       console.warn(`[AI] ${model} failed: ${err.message?.slice(0, 200)}`);
@@ -161,16 +164,19 @@ export async function POST(request) {
 
     const groqData = await fetchGroqAnalysis(trimmed);
 
+    const timelineEvents = groqData.historyTimeline ?? FALLBACK_AI.historyTimeline;
+
     const response = {
       country: trimmed,
       capital: groqData.capital ?? FALLBACK_AI.capital,
       economy: groqData.economy ?? FALLBACK_AI.economy,
       politics: groqData.politics ?? FALLBACK_AI.politics,
       culturalRedFlags: groqData.culturalRedFlags ?? FALLBACK_AI.culturalRedFlags,
-      historyTimeline: groqData.historyTimeline ?? FALLBACK_AI.historyTimeline,
+      historyTimeline: timelineEvents,
+      deepHistoryAvailable: timelineEvents.length > 5,
     };
 
-    console.log(`[AI API] ✓ Returning 200 for "${trimmed}"\n`);
+    console.log(`[AI API] ✓ Returning 200 for "${trimmed}" (${timelineEvents.length} timeline events)\n`);
     return NextResponse.json(response, { status: 200 });
 
   } catch (err) {
